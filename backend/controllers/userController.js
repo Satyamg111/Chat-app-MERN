@@ -61,45 +61,41 @@ const authUser = asyncHandler(async(req,res) => {
 
 /// get all the users from database (/api/user)
 const allUsers = asyncHandler(async(req, res) => {
-    const keyword = req.query.search ? {
+    const search = req.query.search ? req.query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+    const keyword = search ? {
         $or: [
-            { name : { $regex: req.query.search, $options: 'i'}},
-            { email : { $regex: req.query.search, $options: 'i'}},
+            { name : { $regex: search, $options: 'i'}},
+            { email : { $regex: search, $options: 'i'}},
         ]
     } : {}
 
-    const users = await User.find(keyword).find({ _id: {$ne: req.user._id} });
+    const users = await User.find(keyword).find({ _id: {$ne: req.user._id} }).select("-password");
     res.send(users);
 });
 
 
-const UpdateUser = (async(req,res) => {
-    const {userId,name,pic} = req.body;
-    let update;
-    console.log(userId,name,pic);
-    const filter = { _id: userId};
-    if(name) {
-        update = { name: name };
-    }
-    else if(pic){
-        update = { pic: pic };
-    }
-    else {
+const UpdateUser = asyncHandler(async(req,res) => {
+    const { name, pic } = req.body;
+    const update = {};
+    if (name) update.name = name;
+    if (pic) update.pic = pic;
+
+    if (Object.keys(update).length === 0) {
         res.status(400);
         throw new Error("Invalid Input");
     }
-    const result = await User.findOneAndUpdate(filter,update,
-        {
-            new: true
-        }
-    );
-   if(!result) {
-        res.status(400);
-        throw new Error("failed");
-   }
-   else {
-     res.json(result);
-   }
+
+    const result = await User.findByIdAndUpdate(
+        req.user._id,
+        update,
+        { new: true }
+    ).select("-password");
+
+    if (!result) {
+        res.status(404);
+        throw new Error("User not found");
+    }
+    res.json(result);
 });
 
 module.exports = { registerUser , authUser, allUsers, UpdateUser};

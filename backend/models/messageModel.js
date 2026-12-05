@@ -10,6 +10,45 @@ const messageModel = mongoose.Schema(
             type: String,
             trim: true,
         },
+        mediaUrl:{
+            type: String,
+            default: "",
+        },
+        mediaType:{
+            type: String,
+            default: "",
+        },
+        fileName:{
+            type: String,
+            default: "",
+        },
+        replyTo:{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Message",
+            default: null,
+        },
+        reactions:[{
+            user: {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "User",
+            },
+            emoji: {
+                type: String,
+                required: true,
+            },
+        }],
+        isEdited:{
+            type: Boolean,
+            default: false,
+        },
+        isDeleted:{
+            type: Boolean,
+            default: false,
+        },
+        readBy:[{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+        }],
         chat:{
             type: mongoose.Schema.Types.ObjectId,
             ref: "Chat"

@@ -5,14 +5,13 @@ const accessChat = asyncHandler(async(req,res) => {
     const {userId} = req.body;
 
     if(!userId) {
-        console.log("User id not send as params");
-        return res.status(400);
+        return res.status(400).send({ message: "UserId param not sent with request" });
     }
     var isChat = await Chat.find({
         isGroupChat : false,
         $and : [
-            { users: { $elemMatch: { $ne: req.user._id } } },
-            { users: { $elemMatch: { $ne: userId } } }
+            { users: { $elemMatch: { $eq: req.user._id } } },
+            { users: { $elemMatch: { $eq: userId } } }
         ],
     }).populate('users','-password').populate("latestMessage");
 
@@ -21,7 +20,7 @@ const accessChat = asyncHandler(async(req,res) => {
         select: "name pic email",
     });
 
-    if(isChat.lenght > 0) {
+    if(isChat.length > 0) {
         res.send(isChat[0]);
     }
     else {
@@ -69,10 +68,10 @@ const createGroupChat = asyncHandler( async (req, res) => {
     if(!req.body.users || !req.body.name ) {
         return res.status(400).send({ message: "Please fill all the fiends"});
     }
-    var users = JSON.parse(req.body.users);
+    var users = typeof req.body.users === "string" ? JSON.parse(req.body.users) : req.body.users;
 
-    if(users.lenght < 2) {
-        return res.status(400).send({ message: "More then 2 members are required for group"});
+    if(!Array.isArray(users) || users.length < 2) {
+        return res.status(400).send({ message: "More than 2 members are required for group"});
     }
 
     users.push(req.user);
@@ -99,6 +98,16 @@ const createGroupChat = asyncHandler( async (req, res) => {
 
 const renameGroup = asyncHandler(async (req, res) => {
     const {chatId, chatName} = req.body;
+    const chat = await Chat.findById(chatId);
+
+    if(!chat) {
+        res.status(404);
+        throw new Error("Chat not found");
+    }
+    if(!chat.users.some((u) => u.equals(req.user._id))) {
+        res.status(403);
+        throw new Error("Not authorized to rename this group");
+    }
 
     const updateChat = await Chat.findByIdAndUpdate(
         chatId,
@@ -112,38 +121,48 @@ const renameGroup = asyncHandler(async (req, res) => {
         .populate("users","-password")
         .populate("groupAdmin", "-password"); 
 
-    if(!updateChat) {
-        res.status(400);
-        throw new Error("Chat not found");
-    }
-    else {
-        res.json(updateChat);
-    }
+    res.json(updateChat);
 });
 
 const addToGroup = asyncHandler(async (req, res) => {
     const {chatId, userId} = req.body;
+    const chat = await Chat.findById(chatId);
+
+    if(!chat) {
+        res.status(404);
+        throw new Error("Chat not found");
+    }
+    if(!chat.groupAdmin || !chat.groupAdmin.equals(req.user._id)) {
+        res.status(403);
+        throw new Error("Only group admin can add users");
+    }
 
     const added = await Chat.findByIdAndUpdate(
         chatId,
         {
-            $push : { users:userId },
+            $addToSet : { users:userId },
         },
         { new: true }
     ).populate("users","-password")
         .populate("groupAdmin", "-password"); 
 
-    if(!added) {
-        res.status(400);
-        throw new Error("Chat not found");
-    }
-    else {
-        res.json(added);
-    }
+    res.json(added);
 });
 
 const removeFromGroup = asyncHandler(async (req, res) => {
     const {chatId, userId} = req.body;
+    const chat = await Chat.findById(chatId);
+
+    if(!chat) {
+        res.status(404);
+        throw new Error("Chat not found");
+    }
+    const isAdmin = chat.groupAdmin && chat.groupAdmin.equals(req.user._id);
+    const isSelfLeave = req.user._id.equals(userId);
+    if(!isAdmin && !isSelfLeave) {
+        res.status(403);
+        throw new Error("Only group admin can remove other users");
+    }
 
     const removed = await Chat.findByIdAndUpdate(
         chatId,
@@ -154,13 +173,7 @@ const removeFromGroup = asyncHandler(async (req, res) => {
     ).populate("users","-password")
         .populate("groupAdmin", "-password"); 
 
-    if(!removed) {
-        res.status(400);
-        throw new Error("Chat not found");
-    }
-    else {
-        res.json(removed);
-    }
+    res.json(removed);
 });
 
 module.exports = { accessChat, fetchChats, createGroupChat, renameGroup, addToGroup , removeFromGroup};

@@ -32,12 +32,11 @@ userSchema.methods.matchPassword = async function (enteredPassword) {
 }
 
 userSchema.pre('save', async function(next){
-    if(!this.isModified) {
-        next();
+    if(!this.isModified("password")) {
+        return next();
     }
     const salt = await bcryptjs.genSalt(10);
     this.password = await bcryptjs.hash(this.password, salt);
-
 }) 
 
 

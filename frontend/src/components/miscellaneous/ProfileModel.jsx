@@ -4,8 +4,10 @@ import React, { useState } from 'react'
 import axios from 'axios';
 import { baseUrl } from '../../url/BaseUrl';
 import { CiEdit } from 'react-icons/ci';
+import { ChatState } from '../../context/ChatProvider';
 
 const ProfileModel = ({ user,isLoggedUser, children}) => {
+    const { setUser } = ChatState();
     const { isOpen, onOpen, onClose } = useDisclosure();
     const [editNameInput, setEditNameInput] = useState(false);
     const [userName,setUserName] = useState("");
@@ -47,12 +49,12 @@ const ProfileModel = ({ user,isLoggedUser, children}) => {
             }).then((res) => res.json())
             .then((result) => {
                 setNewProfilePic(result.url.toString());
+                setImageLoading(false);
             })
             .catch((err) => {
                 console.log(err);
-            })
-            console.log(newProfilePic);
-            setImageLoading(false);
+                setImageLoading(false);
+            });
         }
         else {
             toast({
@@ -78,12 +80,12 @@ const ProfileModel = ({ user,isLoggedUser, children}) => {
             console.log(newProfilePic)
             const {data} = await axios.post(`${baseUrl}/api/user/update`,
                 {
-                    userId:user._id, 
                     pic:newProfilePic,
                 },config);
             
-            user.pic = data.pic;
-            localStorage.setItem("userInfo", JSON.stringify(user));
+            const updatedUser = { ...user, pic: data.pic };
+            localStorage.setItem("userInfo", JSON.stringify(updatedUser));
+            setUser(updatedUser);
             setNewProfilePic("");
             handleCloseProfilePic();
             toast({
@@ -113,11 +115,11 @@ const ProfileModel = ({ user,isLoggedUser, children}) => {
             };
             const {data} = await axios.post(`${baseUrl}/api/user/update`,
                 {
-                    userId:user._id, 
                     name:userName,
                 },config);
-            user.name = data.name;
-            localStorage.setItem("userInfo", JSON.stringify(user));
+            const updatedUser = { ...user, name: data.name };
+            localStorage.setItem("userInfo", JSON.stringify(updatedUser));
+            setUser(updatedUser);
             setEditNameInput(false);
             setUserName("");
             toast({
@@ -148,6 +150,9 @@ const ProfileModel = ({ user,isLoggedUser, children}) => {
             (
                 <IconButton
                     display={{ base: "flex"}}
+                    bg={"#3C3D37"}
+                    color={"#ECDFCC"}
+                    _hover={{ bg: "#697565" }}
                     icon={<GrView />}
                     onClick={onOpen}
                 />
@@ -156,7 +161,7 @@ const ProfileModel = ({ user,isLoggedUser, children}) => {
 
         <Modal size={"lg"} isOpen={isOpen} onClose={onClose} isCentered>
             <ModalOverlay />
-            <ModalContent h={"450px"} >
+            <ModalContent h={"450px"} bg={"#1E201E"} color={"#ECDFCC"} borderWidth={"1px"} borderColor={"#3C3D37"} >
                 <Box width={'100%'} display={'flex'} flexDir={'row'} justifyContent={"center"} alignItems={'center'}>
 
                     <Text 
@@ -230,7 +235,8 @@ const ProfileModel = ({ user,isLoggedUser, children}) => {
                         <ModalOverlay/>
                         
                         <ModalContent h={600} display={'flex'}
-                                flexDir={'column'} justifyContent={'center'} alignItems={'center'}>
+                                flexDir={'column'} justifyContent={'center'} alignItems={'center'}
+                                bg={"#1E201E"} color={"#ECDFCC"} borderWidth={"1px"} borderColor={"#3C3D37"}>
                                 
                             <Text fontSize={28} fontWeight={600}
                                 

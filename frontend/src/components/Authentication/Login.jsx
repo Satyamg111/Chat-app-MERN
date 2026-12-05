@@ -7,13 +7,15 @@ import { useToast } from '@chakra-ui/react'
 import axios from 'axios';
 import { useHistory } from 'react-router-dom';
 import {baseUrl} from "../../url/BaseUrl";
+import { ChatState } from '../../context/ChatProvider';
 const Login = () => {
     const [show, setShow] = useState(false);
-    const [email,setEmail] = useState();
-    const [password,setPassword] = useState();
+    const [email,setEmail] = useState("");
+    const [password,setPassword] = useState("");
     const history = useHistory();
     const toast = useToast();
     const [loading, setLoading] = useState(false);
+    const { setUser } = ChatState();
     const handelOnClickShow = () => setShow(!show);
 
     const submitHandler = async() => {
@@ -49,6 +51,7 @@ const Login = () => {
                 position:"bottom",
             });
             localStorage.setItem("userInfo", JSON.stringify(data));
+            setUser(data);
             history.push("/chats");
             setLoading(false);
         } 
@@ -70,6 +73,10 @@ const Login = () => {
                 <FormLabel color={"#ECDFCC"}>Email</FormLabel>
                 <Input
                     placeholder='Enter your email'
+                    bg={"#1E201E"}
+                    color={"#ECDFCC"}
+                    borderColor={"#697565"}
+                    _placeholder={{ color: "gray.400" }}
                     value={email}
                     onChange={(e)=>setEmail(e.target.value)}
                 />
@@ -80,6 +87,10 @@ const Login = () => {
                     <Input
                         type={show ? 'text': 'password'}
                         placeholder='Enter password'
+                        bg={"#1E201E"}
+                        color={"#ECDFCC"}
+                        borderColor={"#697565"}
+                        _placeholder={{ color: "gray.400" }}
                         value={password}
                         onChange={(e)=>setPassword(e.target.value)}
                     />
