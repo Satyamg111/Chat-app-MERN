@@ -7,17 +7,19 @@ import React, { useState } from 'react'
 import axios from 'axios';
 import { useHistory } from 'react-router-dom';
 import {baseUrl} from "../../url/BaseUrl";
+import { ChatState } from '../../context/ChatProvider';
 const SignUp = () => {
     const [show, setShow] = useState(false);
-    const [name,setName] = useState();
-    const [email,setEmail] = useState();
-    const [password,setPassword] = useState();
-    const [confirmPassword,setConfirmPassword] = useState();
+    const [name,setName] = useState("");
+    const [email,setEmail] = useState("");
+    const [password,setPassword] = useState("");
+    const [confirmPassword,setConfirmPassword] = useState("");
     const [pic,setPic] = useState();
     const [loading, setLoading] = useState(false);
     const toast = useToast();
     const handelOnClickShow = () => setShow(!show);
     const history = useHistory();
+    const { setUser } = ChatState();
 
     const postDetails = (pics) => {
         setLoading(true);
@@ -29,6 +31,7 @@ const SignUp = () => {
                 isClosable: true,
                 position:"bottom",
               });
+              setLoading(false);
               return;
         }
 
@@ -111,6 +114,7 @@ const SignUp = () => {
                 position:"bottom",
             });
             localStorage.setItem("userInfo", JSON.stringify(data));
+            setUser(data);
             setLoading(false);
             history.push("/chats");
         } 
@@ -133,6 +137,10 @@ const SignUp = () => {
             <FormLabel color={"#ECDFCC"}>Name</FormLabel>
             <Input
                 placeholder='Enter your name'
+                bg={"#1E201E"}
+                color={"#ECDFCC"}
+                borderColor={"#697565"}
+                _placeholder={{ color: "gray.400" }}
                 onChange={(e)=>setName(e.target.value)}
             />
         </FormControl>
@@ -140,6 +148,10 @@ const SignUp = () => {
             <FormLabel color={"#ECDFCC"}>Email</FormLabel>
             <Input
                 placeholder='Enter your email'
+                bg={"#1E201E"}
+                color={"#ECDFCC"}
+                borderColor={"#697565"}
+                _placeholder={{ color: "gray.400" }}
                 onChange={(e)=>setEmail(e.target.value)}
             />
         </FormControl>
@@ -149,6 +161,10 @@ const SignUp = () => {
                 <Input
                     type={show ? 'text': 'password'}
                     placeholder='Enter password'
+                    bg={"#1E201E"}
+                    color={"#ECDFCC"}
+                    borderColor={"#697565"}
+                    _placeholder={{ color: "gray.400" }}
                     onChange={(e)=>setPassword(e.target.value)}
                 />
                 <InputRightElement width="4.5rem">
@@ -164,6 +180,10 @@ const SignUp = () => {
                 <Input
                     type={show ? 'text': 'password'}
                     placeholder='Enter password'
+                    bg={"#1E201E"}
+                    color={"#ECDFCC"}
+                    borderColor={"#697565"}
+                    _placeholder={{ color: "gray.400" }}
                     onChange={(e)=>setConfirmPassword(e.target.value)}
                 />
                 <InputRightElement width="4.5rem">
@@ -178,6 +198,9 @@ const SignUp = () => {
             <Input
                 type='file'
                 p={1.5}
+                bg={"#1E201E"}
+                color={"#ECDFCC"}
+                borderColor={"#697565"}
                 placeholder='Choose image'
                 onChange={(e)=> postDetails(e.target.files[0])}
             />

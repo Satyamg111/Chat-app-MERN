@@ -16,6 +16,7 @@ const ChatBox = ({ fetchAgain, setFetchAgain }) => {
       w={{ base:"100%" , md:"68%"}}
       borderRadius={"lg"}
       borderWidth={"1px"}
+      borderColor={"#3C3D37"}
     >
       <SingleChat fetchAgain={fetchAgain} setFetchAgain={setFetchAgain} />
     </Box>

@@ -48,12 +48,12 @@ const UpdateGroupChatModel = ({ fetchAgain, setFetchAgain,fetchMessages }) => {
             userToRemove._id === user._id ? setSelectedChat() : setSelectedChat(data);
             setFetchAgain(!fetchAgain);
             fetchMessages();
-            setLoading(true);
+            setLoading(false);
 
         } catch (error) {
             toast({
                 title:"Error Occured",
-                description: error.response,
+                description: error.response?.data?.message || error.message,
                 status:"error",
                 duration:5000,
                 isClosable:true,
@@ -94,21 +94,20 @@ const UpdateGroupChatModel = ({ fetchAgain, setFetchAgain,fetchMessages }) => {
                 }
             };
 
-            const { data } = await axios.put(`${window.location.origin}/api/chat/groupadd`,{
+            const { data } = await axios.put(`${baseUrl}/api/chat/groupadd`,{
                 chatId: selectedChat._id,
                 userId: userToAdd._id,
             },
             config);
-            console.log(data);
             setSelectedChat(data);
             setFetchAgain(!fetchAgain);
-            setLoading(true);
+            setLoading(false);
 
 
         } catch (error) {
             toast({
                 title:"Error Occured",
-                description: error.response,
+                description: error.response?.data?.message || error.message,
                 status:"error",
                 duration:5000,
                 isClosable:true,
@@ -141,7 +140,7 @@ const UpdateGroupChatModel = ({ fetchAgain, setFetchAgain,fetchMessages }) => {
         } catch (error) {
             toast({
                 title:"Error Occured",
-                description: error.response,
+                description: error.response?.data?.message || error.message,
                 status:"error",
                 duration:5000,
                 isClosable:true,
@@ -165,11 +164,11 @@ const UpdateGroupChatModel = ({ fetchAgain, setFetchAgain,fetchMessages }) => {
                     authorization: `Bearer ${user.token}`,
                 }
             }
-            const {data} = await axios.get(`${baseUrl}/api/user?search=${search}`,config);
-            console.log(data);
+            const {data} = await axios.get(`${baseUrl}/api/user?search=${query}`,config);
             setLoading(false);
             setSearchResult(data);
         } catch (error) {
+            setLoading(false);
             toast({
                 title:"Error Occured",
                 description:"Failed to load search results",
@@ -183,12 +182,12 @@ const UpdateGroupChatModel = ({ fetchAgain, setFetchAgain,fetchMessages }) => {
     }
     return (
         <>
-          <IconButton display={{base:"flex"}} icon={<GrView/>} onClick={onOpen}/>
+          <IconButton display={{base:"flex"}} bg="#3C3D37" color="#ECDFCC" _hover={{ bg: "#697565" }} icon={<GrView/>} onClick={onOpen}/>
     
           <Modal isOpen={isOpen} onClose={onClose} isCentered>
             <ModalOverlay />
-            <ModalContent>
-            <ModalHeader fontSize={"38px"} display={"flex"} justifyContent={"center"}>{ selectedChat.chatName }</ModalHeader>
+            <ModalContent bg={"#1E201E"} color={"#ECDFCC"} borderWidth={"1px"} borderColor={"#3C3D37"}>
+            <ModalHeader fontSize={"32px"} display={"flex"} justifyContent={"center"}>{ selectedChat.chatName }</ModalHeader>
             <ModalCloseButton />
             <ModalBody>
                 <Box width={'100%'} display={"flex"} flexWrap={"wrap"} pb={3}>
@@ -202,6 +201,9 @@ const UpdateGroupChatModel = ({ fetchAgain, setFetchAgain,fetchMessages }) => {
                     <Input 
                         placeholder='Group Name'
                         mb={3}
+                        bg={"#3C3D37"}
+                        borderColor={"#697565"}
+                        _placeholder={{ color: "gray.400" }}
                         value={groupChatName}
                         onChange={(e) => setGroupChatName(e.target.value)}
                     />
@@ -218,7 +220,10 @@ const UpdateGroupChatModel = ({ fetchAgain, setFetchAgain,fetchMessages }) => {
                 <FormControl>
                     <Input 
                         placeholder='Add Users'
-                        mb={1}
+                        mb={2}
+                        bg={"#3C3D37"}
+                        borderColor={"#697565"}
+                        _placeholder={{ color: "gray.400" }}
                         onChange={(e) => handleSearch(e.target.value)}
                     />
                 </FormControl>

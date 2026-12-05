@@ -5,14 +5,16 @@ import { IoMdCloseCircleOutline } from 'react-icons/io';
 const UserBadgeItem = ({ user, handleFunction }) => {
   return (
       <Box
+          display={"inline-flex"}
+          alignItems={"center"}
+          gap={1}
           px={2}
           py={1}
           borderRadius={"lg"}
           m={1}
           mb={2}
-          variant={"solid"}
           fontSize={12}
-          backgroundColor={"purple"}
+          backgroundColor={"#38B2AC"}
           color={"white"}
           cursor={"pointer"}
           onClick={handleFunction}

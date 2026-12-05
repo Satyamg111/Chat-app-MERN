@@ -1,2 +1,5 @@
-export const baseUrl = "https://chat-app-mern-backend-silk.vercel.app";
-// export const baseUrl = "http://localhost:5000";
+export const baseUrl =
+    import.meta.env.VITE_API_URL ||
+    (import.meta.env.DEV
+        ? "http://localhost:3000"
+        : "https://chat-app-mern-backend-silk.vercel.app");

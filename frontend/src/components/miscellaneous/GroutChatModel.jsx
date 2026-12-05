@@ -31,10 +31,11 @@ const GroutChatModel = ({ children }) => {
                     authorization: `Bearer ${user.token}`,
                 }
             }
-            const {data} = await axios.get(`${baseUrl}/api/user?search=${search}`,config);
+            const {data} = await axios.get(`${baseUrl}/api/user?search=${query}`,config);
             setLoading(false);
             setSearchresult(data);
         } catch (error) {
+            setLoading(false);
             toast({
                 title:"Error Occured",
                 description:"Failed to load search results",
@@ -47,7 +48,7 @@ const GroutChatModel = ({ children }) => {
 
     }
     const handleSubmit = async() => {
-        if(!groupChatName || !selectedUsers) {
+        if(!groupChatName || selectedUsers.length === 0) {
             toast({
                 title:"Please fill all the fields",
                 status:"warning",
@@ -85,7 +86,7 @@ const GroutChatModel = ({ children }) => {
         } catch (error) {
             toast({
                 title:"Failed to Create the Group",
-                description: error.response,
+                description: error.response?.data?.message || error.message,
                 status:"error",
                 duration:5000,
                 isClosable:true,
@@ -112,13 +113,13 @@ const GroutChatModel = ({ children }) => {
     }
     return (
         <>
-          <Button onClick={onOpen}>{ children }</Button>
+          <Button bg={"#3C3D37"} color={"#ECDFCC"} _hover={{ bg: "#697565" }} onClick={onOpen}>{ children }</Button>
     
           <Modal isOpen={isOpen} onClose={onClose}>
             <ModalOverlay />
-            <ModalContent>
+            <ModalContent bg={"#1E201E"} color={"#ECDFCC"} borderWidth={"1px"} borderColor={"#3C3D37"}>
               <ModalHeader
-                fontSize={"35px"}
+                fontSize={"32px"}
                 display={"flex"}
                 justifyContent={"center"}
               >Create Group Chat</ModalHeader>
@@ -132,6 +133,9 @@ const GroutChatModel = ({ children }) => {
                     <Input 
                         placeholder='Enter Group Name'
                         mb={3}
+                        bg={"#3C3D37"}
+                        borderColor={"#697565"}
+                        _placeholder={{ color: "gray.400" }}
                         onChange={(e) => setGroupChatName(e.target.value)}
                     />
                 </FormControl>
@@ -139,6 +143,9 @@ const GroutChatModel = ({ children }) => {
                     <Input 
                         placeholder='Add Users'
                         mb={1}
+                        bg={"#3C3D37"}
+                        borderColor={"#697565"}
+                        _placeholder={{ color: "gray.400" }}
                         onChange={(e) => handleSearch(e.target.value)}
                     />
                 </FormControl>
